@@ -31,6 +31,13 @@ class _PaywallScreenState extends State<PaywallScreen> {
   static const double _yearlyBX  = 53,  _yearlyBY  = 51.5, _yearlyBW  = 34, _yearlyBH  = 21;
   static const double _subscribeX = 8, _subscribeY = 79, _subscribeW = 84, _subscribeH = 10;
 
+  // Benefit list overlay (2026-12-02 — artwork bullet'ları "Custom Images" vaadi
+  // içeriyordu, ownImage kategorisi 1.0.5'te kaldırıldı → Apple 2.3.1 riski).
+  // Area: paywall.webp'teki eski bullet listesini kapatıp Flutter l10n metni çizer.
+  // Listelenen 4 madde = _subscribe() success mesajındaki vaat (Ad-Free, Unlimited
+  // Lives, All Theme Packs, All Power-ups) ile birebir — Apple metadata uyumu.
+  static const double _benefitsX = 6, _benefitsY = 24, _benefitsW = 88, _benefitsH = 26;
+
   @override
   void initState() {
     super.initState();
@@ -186,7 +193,67 @@ class _PaywallScreenState extends State<PaywallScreen> {
       ),
     );
 
+    // ── Benefit list (covers the old baked-in bullet area) ────────────
+    final benefits = tr
+        ? const ['Sınırsız Can', 'Tüm Tema Paketleri', 'Reklamsız', 'Tüm Power-up\'lar']
+        : const ['Unlimited Lives', 'All Theme Packs', 'Ad-Free', 'All Power-ups'];
+    final benefitTextStyle = GoogleFonts.rajdhani(
+      fontSize: size.width * 0.048,
+      fontWeight: FontWeight.w700,
+      color: Colors.white,
+      letterSpacing: 0.3,
+    );
+
     return [
+      // ── Benefits cover rect (paint over the old baked bullets) ──────
+      Positioned(
+        left: size.width * _benefitsX / 100,
+        top: size.height * _benefitsY / 100,
+        width: size.width * _benefitsW / 100,
+        height: size.height * _benefitsH / 100,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: const Color(0xFF050510),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: const Color(0xFF00D4FF).withValues(alpha: 0.25),
+              width: 1,
+            ),
+          ),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: size.width * 0.05,
+              vertical: size.height * 0.015,
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final b in benefits)
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.check_circle,
+                        color: const Color(0xFF00FF88),
+                        size: size.width * 0.055,
+                      ),
+                      SizedBox(width: size.width * 0.028),
+                      Expanded(
+                        child: Text(
+                          b,
+                          style: benefitTextStyle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+
       // ── Monthly box: dikey dağılım başlık→fiyat→periyot→yenilenme ──
       Positioned(
         left: size.width * _monthlyX / 100,
