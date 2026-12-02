@@ -63,6 +63,10 @@ workflows:
         script: |
           LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APP_ID" 2>/dev/null || echo 0)
           NEXT_BUILD=$(($LATEST + 1))
+          # Floor: 26 — ASC already has bn 25 (uploaded 2026-12-02 by build
+          # 6b0fc15cb5d9edc8112b46ff). TestFlight API's get-latest lagged and
+          # returned 24, causing a 409 duplicate on bn 25. See build 6b1004af.
+          if [ "$NEXT_BUILD" -le 26 ]; then NEXT_BUILD=26; fi
           echo "TestFlight latest build: $LATEST → using build number: $NEXT_BUILD"
           cd mobile
           flutter build ipa --release \
