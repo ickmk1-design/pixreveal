@@ -11,7 +11,7 @@ workflows:
       vars:
         APP_STORE_APP_ID: 6784971749
       flutter: stable
-      xcode: 26
+      xcode: 26.6
       cocoapods: default
     triggering:
       cancel_previous_builds: false
