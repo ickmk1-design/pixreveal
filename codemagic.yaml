@@ -10,6 +10,10 @@ workflows:
         - signing
       vars:
         APP_STORE_APP_ID: 6784971749
+        # 2026-12-02: trunk CDN (cdn.jsdelivr.net) redirects started failing,
+        # pod install --repo-update hangs/errors. Reuse cached spec repo.
+        COCOAPODS_SKIP_REPO_UPDATE: "true"
+        COCOAPODS_DISABLE_STATS: "true"
       flutter: stable
       xcode: 26.6
       cocoapods: default
@@ -43,7 +47,8 @@ workflows:
       - name: Pod install
         script: |
           cd mobile/ios
-          pod install --repo-update
+          # No --repo-update — trunk CDN flaky 2026-12-02, Podfile.lock is authoritative
+          pod install
 
       - name: Pre-build signing check
         script: |
