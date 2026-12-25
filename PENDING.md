@@ -48,7 +48,7 @@
 ### 2026-11-21 (önceki tur)
 - **Android vc33 production %100 rollout — Play `status=completed`**
 - Smoke doğrulandı: ANR yok, categories ekranında 6 kategori (Own Image YOK), Flame game engine canlı, WebP render temiz
-- Smoke screenshotları: `Desktop/aso_current/smoke/pixreveal_smoke/` (10 PNG, 21KB–2.4MB)
+- Smoke screenshotları: `projeler-claude/_shared/aso/aso_current/smoke/pixreveal_smoke/` (10 PNG, 21KB–2.4MB)
 
 ### 2026-12-02 (bu tur) — iOS + Android birlikte paylaştı
 - **iOS 1.0.5 (build 26) → WAITING_FOR_REVIEW** (submission `7cbb4519-830c-44ab-9210-413e87cd3ef8`, 2026-12-02T16:24Z). ASC version `aa153be0`, release type `AFTER_APPROVAL`. iOS 1.0 REJECTED submission'ı `881b8776` canceled.
@@ -58,3 +58,6 @@
 - **Android vc34 → Play production submitted** (1.0.5+34, `status=completed` %100 rollout, EN + TR release notes). Bu tur paywall fix ve "Own Photo" çıkarması Android'e de taşındı.
 - **Paywall "Custom Images" vaadi** ✅ yukarıda detay.
 - **Not**: `IOS_1_0_1_PREP.md` artık tamamlandı — gelecek referans için arşiv olarak duruyor, aktif plan değil.
+
+## Build bekliyor (2026-12-25)
+- `069c927`: Beach/Fitness kapısı + kilitli bölüm bildirimi. OTA yok, native build gerekir.

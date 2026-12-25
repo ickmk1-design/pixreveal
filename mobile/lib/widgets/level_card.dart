@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../utils/locale_helper.dart';
 import 'star_icon.dart';
 import 'lock_icon.dart';
 import 'play_arrow_icon.dart';
@@ -127,7 +128,7 @@ class LevelCard extends StatelessWidget {
                     ],
                   ),
                   child: Text(
-                    'SIRA SENDE',
+                    isTurkish() ? 'SIRA SENDE' : 'YOUR TURN',
                     style: GoogleFonts.orbitron(
                       fontSize: 8,
                       fontWeight: FontWeight.w900,
