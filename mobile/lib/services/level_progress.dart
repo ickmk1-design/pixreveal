@@ -59,6 +59,11 @@ extension GameCategoryX on GameCategory {
   // VIP perks (reklamsız/can/power-up) EntitlementService.isPremium ile kontrol edilir.
   bool get isPremium => false;
 
+  /// Beach and Fitness are VIP-only: entering them requires the premium
+  /// entitlement (see [categoryDestination]).
+  bool get requiresEntitlement =>
+      this == GameCategory.beach || this == GameCategory.fitness;
+
   String get displayName {
     final tr = ui.PlatformDispatcher.instance.locale.languageCode == 'tr';
     switch (this) {
@@ -83,6 +88,10 @@ extension GameCategoryX on GameCategory {
     }
   }
 }
+
+/// Where tapping [cat] should lead: levels when allowed, paywall otherwise.
+String categoryDestination(GameCategory cat, {required bool isPremium}) =>
+    (cat.requiresEntitlement && !isPremium) ? '/paywall' : '/levels';
 
 /// Currently selected category — held in memory during a play session.
 class CurrentCategory {

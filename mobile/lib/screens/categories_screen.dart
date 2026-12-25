@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../services/level_progress.dart';
 import '../services/audio_service.dart';
 import '../services/token_service.dart';
+import '../services/entitlement_service.dart';
 
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({super.key});
@@ -44,19 +45,17 @@ class CategoriesScreen extends StatelessWidget {
     );
   }
 
-  void _navigate(BuildContext context, GameCategory cat) {
+  Future<void> _navigate(BuildContext context, GameCategory cat) async {
     AudioService.play('button_click');
     CurrentCategory.set(cat);
-    if (_isPremiumCategory(cat)) {
-      context.go('/paywall');
-    } else {
-      context.go('/levels');
+    final ent = EntitlementService.instance;
+    // Cached value may be stale (cold start / just purchased): re-check
+    // before sending a possibly-premium user to the paywall.
+    if (cat.requiresEntitlement && !ent.isPremium) {
+      await ent.refresh();
+      if (!context.mounted) return;
     }
-  }
-
-  bool _isPremiumCategory(GameCategory cat) {
-    return cat == GameCategory.beach ||
-        cat == GameCategory.fitness;
+    context.go(categoryDestination(cat, isPremium: ent.isPremium));
   }
 }
 

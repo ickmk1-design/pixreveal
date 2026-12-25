@@ -42,5 +42,6 @@
   "go": "BAŞLA",
   "freeTokens": "BEDAVA JETON",
   "tokenPacks": "JETON PAKETLERİ",
-  "themePacks": "PREMIUM TEMALAR"
+  "themePacks": "PREMIUM TEMALAR",
+  "finishPreviousLevel": "Önce önceki bölümü bitir"
 }

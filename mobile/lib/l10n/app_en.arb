@@ -42,5 +42,6 @@
   "go": "GO!",
   "freeTokens": "FREE TOKENS",
   "tokenPacks": "TOKEN PACKS",
-  "themePacks": "PREMIUM THEMES"
+  "themePacks": "PREMIUM THEMES",
+  "finishPreviousLevel": "Finish the previous level first"
 }

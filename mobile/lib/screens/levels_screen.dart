@@ -5,6 +5,7 @@ import '../widgets/level_card.dart';
 import '../services/level_progress.dart';
 import '../services/lives_service.dart';
 import '../services/ad_service.dart';
+import '../utils/locale_helper.dart';
 
 class LevelsScreen extends StatefulWidget {
   const LevelsScreen({super.key});
@@ -161,7 +162,25 @@ class _LevelsScreenState extends State<LevelsScreen> {
 
   void _onTap(int n, LevelState state) {
     if (state == LevelState.locked) {
-      context.go('/paywall');
+      // Sequence lock, not a paywall matter: tell the player what to do.
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          content: Text(
+            isTurkish()
+                ? 'Önce önceki bölümü bitir'
+                : 'Finish the previous level first',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white, fontSize: 13),
+          ),
+          duration: const Duration(milliseconds: 2000),
+          backgroundColor: const Color(0xFF1A0F2E),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: const BorderSide(color: Color(0xFF00D4FF), width: 1),
+          ),
+        ));
       return;
     }
     final ls = LivesService.instance;

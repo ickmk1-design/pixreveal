@@ -136,4 +136,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themePacks => 'PREMIUM THEMES';
+
+  @override
+  String get finishPreviousLevel => 'Finish the previous level first';
 }

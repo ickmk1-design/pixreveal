@@ -355,6 +355,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'PREMIUM TEMALAR'**
   String get themePacks;
+
+  /// No description provided for @finishPreviousLevel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce önceki bölümü bitir'**
+  String get finishPreviousLevel;
 }
 
 class _AppLocalizationsDelegate
