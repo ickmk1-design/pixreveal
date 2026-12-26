@@ -53,7 +53,17 @@ class PurchaseService {
       return (success: false, error: 'Satın alma bu platformda desteklenmiyor', cancelled: false);
     }
     try {
-      await Purchases.purchasePackage(pkg);
+      final result = await Purchases.purchasePackage(pkg);
+      final productId = pkg.storeProduct.identifier;
+      final isPremiumProduct =
+          productId.startsWith(RevenueCatKeys.subMonthlyId) ||
+              productId.startsWith(RevenueCatKeys.subYearlyId);
+      if (isPremiumProduct &&
+          !result.customerInfo.entitlements.active
+              .containsKey(RevenueCatKeys.entitlementPremium)) {
+        reportError(StateError('Purchase finished without entitlement'),
+            flow: 'purchase', step: 'entitlementCheck', productId: productId);
+      }
       return (success: true, error: null, cancelled: false);
     } on PurchasesErrorCode catch (e, st) {
       if (e == PurchasesErrorCode.purchaseCancelledError) {
