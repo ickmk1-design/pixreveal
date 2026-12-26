@@ -11,6 +11,7 @@ void main() {
             PlatformException(code: '0', details: {'userCancelled': true}),
             'purchase'),
         isTrue);
+    expect(isUserCancel(PlatformException(code: '20'), 'purchase'), isTrue);
     expect(isUserCancel(PlatformException(code: '2'), 'purchase'), isFalse);
     expect(isUserCancel(StateError('x'), 'purchase'), isFalse);
   });

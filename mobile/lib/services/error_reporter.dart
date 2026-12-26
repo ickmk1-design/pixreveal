@@ -26,15 +26,16 @@ Future<void> initSentry() async {
   }
 }
 
-/// Mağaza penceresini kullanıcının kapatması hata sayılmaz.
+/// Mağaza penceresini kapatmak ve onay bekleyen ödeme hata sayılmaz.
 @visibleForTesting
 bool isUserCancel(Object error, String flow) {
   if (error is! PlatformException) return false;
   final details = error.details;
   if (details is Map && details['userCancelled'] == true) return true;
-  // RevenueCat'te '1' = purchaseCancelledError.
-  return error.code == '1' &&
-      (flow == 'purchase' || flow == 'restore' || flow == 'paywall');
+  // RevenueCat: '1' = purchaseCancelledError, '20' = paymentPendingError.
+  final isStore =
+      flow == 'purchase' || flow == 'restore' || flow == 'paywall';
+  return isStore && (error.code == '1' || error.code == '20');
 }
 
 /// Yakalanan hatayı Sentry'ye gönderir; asla hata fırlatmaz.
@@ -51,7 +52,11 @@ void reportError(
     if (isUserCancel(error, flow)) return;
     final details = error is PlatformException ? error.details : null;
     final readable = details is Map ? details['readableErrorCode'] : null;
-    final offline = error is SocketException || error is TimeoutException;
+    // RevenueCat: 10 = networkError, 35 = offlineConnectionError.
+    final offline = error is SocketException ||
+        error is TimeoutException ||
+        (error is PlatformException &&
+            (error.code == '10' || error.code == '35'));
     unawaited(Sentry.captureException(
       error,
       stackTrace: stackTrace,
