@@ -12,14 +12,18 @@ import 'services/entitlement_service.dart';
 import 'services/settings_service.dart';
 import 'services/lives_service.dart';
 import 'services/ad_service.dart';
+import 'services/error_reporter.dart';
 import 'app.dart';
 
 /// Run a Future with a timeout; swallow errors so startup never blocks.
 Future<void> _safe(String label, Future<void> Function() fn,
-    {Duration timeout = const Duration(seconds: 4)}) async {
+    {Duration timeout = const Duration(seconds: 4), String? flow}) async {
   try {
     await fn().timeout(timeout);
-  } catch (e) {
+  } catch (e, st) {
+    if (flow != null) {
+      reportError(e, stackTrace: st, flow: flow, step: label);
+    }
     // ignore: avoid_print
     print('[startup] $label failed/slow: $e');
   }
@@ -31,8 +35,9 @@ Future<void> _initHeavyServices() async {
   // splash doesn't block the UI thread -> ANR on cold start.
   await _safe('firebase', () async {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  });
-  await _safe('rc.configure', () => PurchaseService.instance.configure());
+  }, flow: 'auth');
+  await _safe('rc.configure', () => PurchaseService.instance.configure(),
+      flow: 'purchase');
   _safe('entitlement.init', () async => EntitlementService.instance.init());
   _safe('entitlement.refresh', () => EntitlementService.instance.refresh(),
       timeout: const Duration(seconds: 6));
@@ -46,6 +51,7 @@ Future<void> _initHeavyServices() async {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initSentry();
 
   // Only SharedPreferences-backed loads run before first frame — they're
   // essentially free (<50ms) and needed for initial routing decisions.

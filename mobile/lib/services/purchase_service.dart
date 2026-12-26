@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import '../constants/revenue_cat_keys.dart';
+import 'error_reporter.dart';
 
 class PurchaseService {
   PurchaseService._();
@@ -33,8 +34,13 @@ class PurchaseService {
       debugPrint('[RC] Offerings keys: ${offerings.all.keys.toList()}');
       debugPrint('[RC] Current offering: ${offerings.current?.identifier}');
       debugPrint('[RC] Packages: ${offerings.current?.availablePackages.map((p) => p.identifier).toList()}');
+      if (offerings.current?.availablePackages.isEmpty ?? true) {
+        reportError(StateError('Offerings returned no packages'),
+            flow: 'paywall', step: 'getOfferings');
+      }
       return offerings;
     } catch (e, st) {
+      reportError(e, stackTrace: st, flow: 'paywall', step: 'getOfferings');
       debugPrint('[RC] getOfferings ERROR: $e');
       debugPrint('[RC] StackTrace: $st');
       return null;
@@ -49,12 +55,23 @@ class PurchaseService {
     try {
       await Purchases.purchasePackage(pkg);
       return (success: true, error: null, cancelled: false);
-    } on PurchasesErrorCode catch (e) {
+    } on PurchasesErrorCode catch (e, st) {
       if (e == PurchasesErrorCode.purchaseCancelledError) {
         return (success: false, error: null, cancelled: true);
       }
+      reportError(e,
+          stackTrace: st,
+          flow: 'purchase',
+          step: 'purchasePackage',
+          productId: pkg.storeProduct.identifier,
+          code: e.name);
       return (success: false, error: e.name, cancelled: false);
-    } catch (e) {
+    } catch (e, st) {
+      reportError(e,
+          stackTrace: st,
+          flow: 'purchase',
+          step: 'purchasePackage',
+          productId: pkg.storeProduct.identifier);
       return (success: false, error: e.toString(), cancelled: false);
     }
   }
@@ -75,7 +92,9 @@ class PurchaseService {
 
       final restored = hasPremium || hasNonConsumable;
       return (restored: restored, hasPremium: hasPremium, error: null);
-    } catch (e) {
+    } catch (e, st) {
+      reportError(e,
+          stackTrace: st, flow: 'restore', step: 'restorePurchases');
       return (restored: false, hasPremium: false, error: e.toString());
     }
   }
@@ -86,7 +105,9 @@ class PurchaseService {
       final info = await Purchases.getCustomerInfo();
       return info.entitlements.active
           .containsKey(RevenueCatKeys.entitlementPremium);
-    } catch (_) {
+    } catch (e, st) {
+      reportError(e,
+          stackTrace: st, flow: 'purchase', step: 'getCustomerInfo');
       return false;
     }
   }

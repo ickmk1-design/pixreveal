@@ -32,6 +32,7 @@ dependencies:
   sign_in_with_apple: ^7.0.1
   vibration: ^3.1.8
   app_tracking_transparency: ^2.0.6
+  sentry_flutter: ^9.30.2
 
 dependency_overrides:
   device_info_plus: "10.1.2"

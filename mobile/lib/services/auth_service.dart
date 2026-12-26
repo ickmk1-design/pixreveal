@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
+import 'error_reporter.dart';
+
 class AuthService {
   AuthService._();
   static final instance = AuthService._();
@@ -24,7 +26,12 @@ class AuthService {
       );
       final result = await _auth.signInWithCredential(credential);
       return (user: result.user, error: null);
-    } catch (e) {
+    } catch (e, st) {
+      final cancelled = e is GoogleSignInException &&
+          e.code == GoogleSignInExceptionCode.canceled;
+      if (!cancelled) {
+        reportError(e, stackTrace: st, flow: 'auth', step: 'google');
+      }
       debugPrint('[Auth] Google sign in error: $e');
       return (user: null, error: e.toString());
     }
@@ -44,10 +51,13 @@ class AuthService {
       );
       final result = await _auth.signInWithCredential(oauthCredential);
       return (user: result.user, error: null);
-    } on SignInWithAppleAuthorizationException catch (e) {
+    } on SignInWithAppleAuthorizationException catch (e, st) {
       if (e.code == AuthorizationErrorCode.canceled) return (user: null, error: null);
+      reportError(e,
+          stackTrace: st, flow: 'auth', step: 'apple', code: e.code.name);
       return (user: null, error: e.message);
-    } catch (e) {
+    } catch (e, st) {
+      reportError(e, stackTrace: st, flow: 'auth', step: 'apple');
       debugPrint('[Auth] Apple sign in error: $e');
       return (user: null, error: e.toString());
     }
