@@ -61,3 +61,6 @@
 
 ## Build bekliyor (2026-12-25)
 - `069c927`: Beach/Fitness kapısı + kilitli bölüm bildirimi. OTA yok, native build gerekir.
+
+## Build bekliyor (2026-12-26): uygulama içi gizlilik bağlantısı
+- `mobile/lib/screens/settings_screen.dart:166` → `https://cytbilisim.com/revealzone/privacy` yerine `https://pixreveal.app/privacy` (Play Console'daki adresle aynı). Eski adres 404 veriyordu; 2026-12-26'da orada da aynı metin yayınlandı, acil değil. OTA yok, native build gerekir.
